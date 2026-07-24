@@ -1,0 +1,25 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "stride-frontend",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "Stride_Front_End", "run", "dev"],
+      "port": 5173
+    },
+    {
+      "name": "stride-frontend-alt",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "Stride_Front_End", "run", "dev", "--", "--port", "5199", "--strictPort"],
+      "port": 5199,
+      "autoPort": false
+    },
+    {
+      "name": "stride-prototype",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "../stride-prototype", "run", "dev", "--", "--port", "5210", "--strictPort"],
+      "port": 5210,
+      "autoPort": false
+    }
+  ]
+}
