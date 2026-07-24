@@ -1,0 +1,64 @@
+name: Deploy prototype frontend
+
+# Publishes the Stride_Front_End app to GitHub Pages so reviewers can use the
+# prototypes in a browser without a backend. It is a static SPA on mock data —
+# no secrets, no env vars. Workflows only run from the repo root .github/, which
+# is why this lives here rather than under Stride_Front_End/.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "Stride_Front_End/**"
+      - ".github/workflows/deploy-pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# One deploy at a time; a newer push supersedes an in-flight run.
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: Stride_Front_End
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: Stride_Front_End/package-lock.json
+
+      - run: npm ci
+
+      # Base path must match the project-pages URL (/<repo>/). The router reads
+      # this back via import.meta.env.BASE_URL, so routes resolve under it.
+      - run: npm run build -- --base=/Stride/
+
+      # GitHub Pages serves static files with no SPA rewrite: a deep link like
+      # /Stride/prototypes/first-ten would 404. Serving index.html as 404.html
+      # hands unknown paths to the client router instead.
+      - run: cp dist/index.html dist/404.html
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: Stride_Front_End/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
